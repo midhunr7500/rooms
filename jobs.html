@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Scripts, styles and the font only from this site. The page talks to GitHub (the encrypted feed) and the two inbox
+       servers (its requests). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://raw.githubusercontent.com/midhunr7500/rooms/data/ https://ntfy.adminforge.de https://ntfy.envs.net; base-uri 'none'; form-action 'none'">
+  <meta name="build" content="4c480de816">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta id="theme-color" name="theme-color" content="#080b18">
+  <meta name="apple-mobile-web-app-title" content="Rooms">
+  <title>Jobs</title>
+  <link rel="icon" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=4c480de816">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4zM8 2v16M16 6v16"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  </svg>
+
+  <main id="no-key" class="gate" hidden>
+    <h1>Rooms</h1>
+    <p>This page opens with your private link. Tap the “Your rooms page” notification on your phone, or open the link on your laptop, then bookmark the page.</p>
+  </main>
+
+  <div id="app" hidden>
+    <header class="top">
+      <h1 class="sr">Jobs</h1>
+      <nav class="pages" aria-label="Pages"><a href="./">Rooms</a><a href="jobs.html" aria-current="page">Jobs</a></nav>
+      <button id="refresh" type="button" class="icon" aria-label="Load the newest jobs"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+      <p id="status" class="status" role="status">Loading the jobs…</p>
+    </header>
+
+    <main>
+      <p id="notice" class="notice" role="alert" hidden></p>
+      <div class="find">
+        <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="text" type="search" placeholder="Find: robotics, Python, Berlin…" aria-label="Find a word in the jobs" enterkeyhint="search">
+      </div>
+      <div id="tabs" class="tabs" role="tablist" aria-label="Your lists"></div>
+      <div id="places" class="chips scroller job-row" role="group" aria-label="Where"></div>
+      <div id="quick" class="chips scroller job-row" role="group" aria-label="Filters"></div>
+      <div class="bar">
+        <label class="sort">Sort
+          <select id="sort">
+            <option value="match">Best match</option>
+            <option value="newest">Newest</option>
+            <option value="near">Nearest</option>
+          </select>
+        </label>
+        <button id="reset" type="button" class="text-button" hidden>Clear filters</button>
+      </div>
+      <p id="summary" class="summary"></p>
+      <section id="list" class="list" aria-label="Jobs">
+        <div class="card skeleton" aria-hidden="true"></div>
+        <div class="card skeleton" aria-hidden="true"></div>
+        <div class="card skeleton" aria-hidden="true"></div>
+      </section>
+      <button id="more" type="button" class="button more" hidden>Show more</button>
+    </main>
+    <div id="toast" class="toast" role="status" hidden><span id="toast-text"></span><button id="toast-undo" type="button" class="text-button">Undo</button></div>
+  </div>
+
+  <script type="module" src="jobs.js?v=4c480de816"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Scripts, styles and the font only from this site. The page talks to GitHub (the encrypted feed) and the two inbox
+       servers (its requests); the map draws OpenStreetMap's tiles. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://tile.openstreetmap.org; connect-src 'self' https://raw.githubusercontent.com/midhunr7500/rooms/data/ https://ntfy.adminforge.de https://ntfy.envs.net; base-uri 'none'; form-action 'none'">
+  <meta name="build" content="4c480de816">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta id="theme-color" name="theme-color" content="#080b18">
+  <meta name="apple-mobile-web-app-title" content="Rooms">
+  <title>Rooms</title>
+  <link rel="icon" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=4c480de816">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4zM8 2v16M16 6v16"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  </svg>
+
+  <main id="no-key" class="gate" hidden>
+    <h1>Rooms</h1>
+    <p>This page opens with your private link. Tap the “Your rooms page” notification on your phone, or open the link on your laptop, then bookmark the page.</p>
+  </main>
+
+  <div id="app" hidden>
+    <header class="top">
+      <h1 class="sr">Rooms</h1>
+      <nav class="pages" aria-label="Pages"><a href="./" aria-current="page">Rooms</a><a href="jobs.html">Jobs</a></nav>
+      <button id="refresh" type="button" class="icon" aria-label="Load the newest listings"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+      <button id="open-settings" type="button" class="icon" aria-label="Your message and settings"><svg class="i" aria-hidden="true"><use href="#i-message"/></svg></button>
+      <p id="status" class="status" role="status">Loading the listings…</p>
+    </header>
+
+    <main>
+      <p id="notice" class="notice" role="alert" hidden></p>
+
+      <section class="where" aria-label="Where to look">
+        <div id="places" class="chips scroller" role="group" aria-label="Towns being hunted"></div>
+        <form id="area" class="area" autocomplete="off">
+          <div class="town">
+            <label for="town" class="sr">Town</label>
+            <input id="town" type="text" placeholder="Add a town: Erding, Dachau…" role="combobox" aria-autocomplete="list" aria-controls="suggest" aria-expanded="false" autocapitalize="words" spellcheck="false" enterkeyhint="go">
+            <ul id="suggest" class="suggest" role="listbox" aria-label="Towns" hidden></ul>
+          </div>
+          <label for="radius" class="sr">Within</label>
+          <select id="radius" aria-label="Within">
+            <option value="5">5 km</option>
+            <option value="10">10 km</option>
+            <option value="15">15 km</option>
+            <option value="20">20 km</option>
+            <option value="30">30 km</option>
+            <option value="50">50 km</option>
+          </select>
+          <button id="search-here" type="submit" class="button primary">Show</button>
+        </form>
+        <p id="area-note" class="notice" hidden></p>
+        <p id="limits" class="hint limits" hidden></p>
+      </section>
+
+      <div class="find">
+        <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="text" type="search" placeholder="Find a word: balcony, Schwabing, sublet…" aria-label="Find a word in the listings" enterkeyhint="search">
+      </div>
+
+      <div id="tabs" class="tabs" role="tablist" aria-label="Your lists"></div>
+
+      <div id="quick" class="chips scroller" role="group" aria-label="Quick filters"></div>
+
+      <div class="bar">
+        <label class="sort">Sort
+          <select id="sort">
+            <option value="newest">Newest</option>
+            <option value="rent">Lowest rent</option>
+            <option value="km">Nearest</option>
+            <option value="size">Largest</option>
+            <option value="perM2">Best € per m²</option>
+          </select>
+        </label>
+        <div class="views" role="group" aria-label="View">
+          <button id="view-list" type="button" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>List</button>
+          <button id="view-map" type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-map"/></svg>Map</button>
+        </div>
+      </div>
+      <p id="summary" class="summary"></p>
+
+      <section id="list" class="list" aria-label="Listings">
+        <div class="card skeleton" aria-hidden="true"></div>
+        <div class="card skeleton" aria-hidden="true"></div>
+        <div class="card skeleton" aria-hidden="true"></div>
+      </section>
+      <button id="more" type="button" class="button more" hidden>Show more</button>
+
+      <section id="map-wrap" aria-label="Map of the listings" hidden>
+        <div id="map" class="map"></div>
+        <p id="map-note" class="hint"></p>
+      </section>
+    </main>
+
+    <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
+      <div class="sheet-head">
+        <h2 id="sheet-title">Filters</h2>
+        <button id="close-sheet" type="button" class="icon" aria-label="Close the filters"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="sheet-body">
+        <label class="slider" for="rent"><span>Rent up to</span><output id="rent-out" for="rent">any</output></label>
+        <input id="rent" type="range" min="300" max="2000" step="50">
+        <label class="slider" for="size"><span>Size from</span><output id="size-out" for="size">any</output></label>
+        <input id="size" type="range" min="0" max="80" step="5">
+        <label class="slider" for="km"><span>Distance up to</span><output id="km-out" for="km">any</output></label>
+        <input id="km" type="range" min="1" max="50" step="1">
+
+        <p class="group-title" id="rooms-title">Rooms</p>
+        <div id="rooms" class="chips" role="group" aria-labelledby="rooms-title"></div>
+        <p class="hint">A WG room counts as 1 room. Flats that do not say how many are left out while a number is picked.</p>
+
+        <p class="group-title" id="furnished-title">Furnished</p>
+        <div id="furnished" class="chips" role="group" aria-labelledby="furnished-title"></div>
+        <p class="hint">“Furnished” shows only ads that say so; “Unfurnished” also shows ads that say nothing.</p>
+
+        <label class="field" for="move-in">Free by</label>
+        <input id="move-in" type="date">
+        <p class="hint">Ads without a move-in date stay in the list.</p>
+
+        <label class="check"><input id="suspicious" type="checkbox"> Hide suspicious ads</label>
+
+        <p class="group-title" id="sites-title">Websites <span class="hint">(none picked shows all)</span></p>
+        <div id="sites" class="chips" role="group" aria-labelledby="sites-title"></div>
+      </div>
+      <div class="sheet-foot">
+        <button id="reset" type="button" class="button">Clear all</button>
+        <button id="apply" type="button" class="button primary">Show listings</button>
+      </div>
+    </dialog>
+
+    <dialog id="settings" class="sheet" aria-labelledby="settings-title">
+      <div class="sheet-head">
+        <h2 id="settings-title">Settings</h2>
+        <button id="close-settings" type="button" class="icon" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="sheet-body">
+        <label class="field" for="message">Your first message to a landlord. Every listing then gets a “Copy my message” button.</label>
+        <textarea id="message" rows="8" placeholder="Hello, I am Midhun, a master's student…"></textarea>
+        <p class="group-title" id="theme-title">Look</p>
+        <div id="theme" class="chips" role="group" aria-labelledby="theme-title"></div>
+        <p class="hint">Your message, notes, filters and the look stay on this device. Saved, contacted and hidden listings follow you to every device.</p>
+      </div>
+      <div class="sheet-foot">
+        <button id="forget" type="button" class="button">Forget this device</button>
+        <button id="done-settings" type="button" class="button primary">Done</button>
+      </div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" hidden><span id="toast-text"></span><button id="toast-undo" type="button" class="text-button">Undo</button></div>
+    <button id="top" type="button" class="icon to-top" aria-label="Back to the top" hidden><svg class="i" aria-hidden="true"><use href="#i-up"/></svg></button>
+  </div>
+
+  <script type="module" src="app.js?v=4c480de816"></script>
+</body>
+</html>
